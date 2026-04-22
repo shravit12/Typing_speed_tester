@@ -1,0 +1,8 @@
+@import "tailwindcss";
+body{
+    background-color: black;
+    color: white;
+}
+.stats p{
+    border-right: 2px white;
+}
