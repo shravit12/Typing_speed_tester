@@ -6,6 +6,7 @@ export default function TypingArea({
   setWpm,
   setAccuracy,
   setTime,
+  setIsCompleted
 }) {
   const [currentText, setCurrentText] = useState("");
   const [input, setInput] = useState("");
@@ -25,76 +26,67 @@ export default function TypingArea({
     startTimeRef.current = null;
 
     setWpm(0);
-    setAccuracy(100);
+    setAccuracy(0);
     setTime(0);
   }, [difficulty]);
 
- const handleChange = (e) => {
-  console.log("🔥 handleChange triggered");
+  // ⌨️ Handle typing
+  const handleChange = (e) => {
+    const value = e.target.value;
+    setInput(value);
 
-  const value = e.target.value;
-  console.log("Input Value:", value);
+    let now = Date.now();
 
-  setInput(value);
+    if (!startTimeRef.current) {
+      setStarted(true);
+      startTimeRef.current = now;
+    }
 
-  let now = Date.now();
-  console.log("Now:", now);
+    let timeElapsed = (now - startTimeRef.current) / 1000;
+    let minutes = timeElapsed / 60;
 
-  if (!startTimeRef.current) {
-  console.log("🚀 Setting start time");
-  setStarted(true);
-  startTimeRef.current = now;
-}
+    if (minutes <= 0) return;
 
-  console.log("StartTimeRef:", startTimeRef.current);
+    // live stats (optional)
+    let liveWpm = Math.round((value.length / 5) / minutes);
+    setWpm(liveWpm);
 
-  if (!startTimeRef.current) {
-    console.log("❌ startTimeRef NULL");
-    return;
-  }
-
-  let timeElapsed = (now - startTimeRef.current) / 1000;
-  console.log("TimeElapsed:", timeElapsed);
-
-  setTime(Math.floor(timeElapsed));
-
-  let minutes = timeElapsed / 60;
-  console.log("Minutes:", minutes);
-
-  if (minutes <= 0) {
-    console.log("❌ Minutes <= 0");
-    return;
-  }
-
-  // WPM
-  let wpm = Math.round((value.length / 5) / minutes);
-  console.log("WPM:", wpm);
-
-  setWpm(wpm);
-
-  // Accuracy
-  if (value.length === 0) {
-    console.log("Accuracy 100%");
-    setAccuracy(100);
-  } else {
     let correct = 0;
-
     for (let i = 0; i < value.length; i++) {
       if (value[i] === currentText[i]) correct++;
     }
 
-    let accuracy = Math.round((correct / value.length) * 100);
-    console.log("Correct:", correct);
-    console.log("Accuracy:", accuracy);
+    let liveAccuracy =
+      value.length === 0 ? 0 : Math.round((correct / value.length) * 100);
 
-    setAccuracy(accuracy);
-  }
+    setAccuracy(liveAccuracy);
+    setTime(Math.floor(timeElapsed));
 
-  if (value === currentText) {
-    console.log("✅ Completed");
-    alert("Completed 🎉");
-  }
-};
+    // ✅ FINAL COMPLETE CHECK
+    if (value.length === currentText.length) {
+      let finalTime = (Date.now() - startTimeRef.current) / 1000;
+      let finalMinutes = finalTime / 60;
+
+      let finalWpm = Math.round((value.length / 5) / finalMinutes);
+
+      let finalCorrect = 0;
+      for (let i = 0; i < value.length; i++) {
+        if (value[i] === currentText[i]) finalCorrect++;
+      }
+
+      let finalAccuracy = Math.round(
+        (finalCorrect / value.length) * 100
+      );
+
+      // 🔥 FINAL VALUES SET
+      setWpm(finalWpm);
+      setAccuracy(finalAccuracy);
+      setTime(Math.floor(finalTime));
+
+      // 🔥 SIGNAL PARENT
+      setIsCompleted(true);
+    }
+  };
 
   return (
     <div className="relative w-full h-56 p-4 rounded-md border-t border-white/10 overflow-hidden">
@@ -124,14 +116,13 @@ export default function TypingArea({
         value={input}
         onChange={handleChange}
         onKeyDown={(e) => {
-    if (e.key === "Backspace") {
-      e.preventDefault(); // 🔥 backspace block
-    }
-  }}
+          if (e.key === "Backspace" || e.key === "Enter") {
+            e.preventDefault();
+          }
+        }}
         className="absolute inset-0 w-full h-full opacity-0"
       />
 
-      {/* Overlay */}
       {!started && (
         <div
           onClick={() => setStarted(true)}
