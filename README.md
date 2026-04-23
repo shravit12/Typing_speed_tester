@@ -39,6 +39,38 @@ Users should be able to:
 
 ---
 
+---
+
+## ⚡ Features
+
+* 🔥 Real-time WPM calculation
+* 🎯 Live accuracy tracking
+* ⏱ Timer starts on first keystroke
+* 🎨 Character-by-character highlighting
+  - ✅ Correct (green)
+  - ❌ Incorrect (red)
+* 🔄 Random text generation
+* 🎚 Difficulty switching
+* 🧠 Optimized timing using `useRef`
+* 🖱 Click-to-start overlay system
+
+---
+
+## 🧠 How It Works
+
+### WPM Formula
+
+WPM is calculated using:
+
+> (Characters Typed ÷ 5) ÷ Time (in minutes)
+
+### Accuracy
+
+Accuracy is calculated based on correct characters typed vs total input.
+
+---
+
+
 ## 🧠 What I Learned
 
 While building this project, I learned:
