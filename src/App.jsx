@@ -5,11 +5,12 @@ import TypingArea from "./components/TypingArea";
 import ResultScreen from "./components/Result";
 export default function App() {
   const [difficulty, setDifficulty] = useState("easy");
-
+const [started, setStarted] = useState(false);
   const [wpm, setWpm] = useState(0);
   const [accuracy, setAccuracy] = useState(100);
   const [time, setTime] = useState(0);
 const [isCompleted, setIsCompleted] = useState(false);
+const [mode, setMode] = useState("timed");
 const [bestWpm, setBestWpm] = useState(0);
 useEffect(() => {
   if (!isCompleted) return;
@@ -49,13 +50,16 @@ useEffect(() => {
     <div className="app mx-25">
       <Header bestWpm={bestWpm} />
 
-      <Stats
-        difficulty={difficulty}
-        setDifficulty={setDifficulty}
-        wpm={wpm}
-        accuracy={accuracy}
-        time={time}
-      />
+     <Stats
+  difficulty={difficulty}
+  setDifficulty={setDifficulty}
+  wpm={wpm}
+  accuracy={accuracy}
+  time={time}
+  mode={mode}
+  setMode={setMode}  // 🔥 THIS IS MISSING IN YOUR CODE
+   started={started}    
+/>
       {isCompleted ? (
   <ResultScreen
     wpm={wpm}
@@ -70,6 +74,10 @@ useEffect(() => {
     setAccuracy={setAccuracy}
     setTime={setTime}
     setIsCompleted={setIsCompleted}
+     mode={mode}
+  setMode={setMode}
+   started={started}        // ✅ MUST
+  setStarted={setStarted} 
   />
 )}
     </div>

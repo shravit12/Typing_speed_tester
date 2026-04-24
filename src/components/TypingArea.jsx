@@ -6,14 +6,24 @@ export default function TypingArea({
   setWpm,
   setAccuracy,
   setTime,
-  setIsCompleted
+  setIsCompleted,
+  mode,
+  started,        // ✅ use this
+  setStarted,
+   duration = 30
+  
 }) {
   const [currentText, setCurrentText] = useState("");
   const [input, setInput] = useState("");
-  const [started, setStarted] = useState(false);
+  // const [started, setStarted] = useState(false);
 
   const startTimeRef = useRef(null);
-
+  const timerRef = useRef(null);
+useEffect(() => {
+  return () => {
+    if (timerRef.current) clearInterval(timerRef.current);
+  };
+}, []);
   // 🔄 Load new text
   useEffect(() => {
     const texts = data[difficulty];
@@ -32,62 +42,65 @@ export default function TypingArea({
 
   // ⌨️ Handle typing
   const handleChange = (e) => {
-    const value = e.target.value;
-    setInput(value);
+  const value = e.target.value;
+  setInput(value);
 
-    let now = Date.now();
+  let now = Date.now();
 
-    if (!startTimeRef.current) {
-      setStarted(true);
-      startTimeRef.current = now;
+  // 🟢 FIRST KEY PRESS
+  if (!startTimeRef.current) {
+    setStarted(true);
+    startTimeRef.current = now;
+
+    // ⏱️ TIMED MODE
+    if (mode === "timed") {
+      setTime(duration);
+
+      timerRef.current = setInterval(() => {
+        setTime(prev => {
+          if (prev <= 1) {
+            clearInterval(timerRef.current);
+            setIsCompleted(true);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000); // ✅ FIXED
     }
+  }
 
-    let timeElapsed = (now - startTimeRef.current) / 1000;
-    let minutes = timeElapsed / 60;
+  let timeElapsed = (now - startTimeRef.current) / 1000;
+  let minutes = timeElapsed / 60;
 
-    if (minutes <= 0) return;
+  if (minutes <= 0) return;
 
-    // live stats (optional)
-    let liveWpm = Math.round((value.length / 5) / minutes);
-    setWpm(liveWpm);
-
-    let correct = 0;
-    for (let i = 0; i < value.length; i++) {
-      if (value[i] === currentText[i]) correct++;
-    }
-
-    let liveAccuracy =
-      value.length === 0 ? 0 : Math.round((correct / value.length) * 100);
-
-    setAccuracy(liveAccuracy);
+  // 📄 PASSAGE MODE TIME
+  if (mode === "passage") {
     setTime(Math.floor(timeElapsed));
+  }
 
-    // ✅ FINAL COMPLETE CHECK
-    if (value.length === currentText.length) {
-      let finalTime = (Date.now() - startTimeRef.current) / 1000;
-      let finalMinutes = finalTime / 60;
+  // 🔢 WPM
+  let liveWpm = Math.round((value.length / 5) / minutes);
+  setWpm(liveWpm);
 
-      let finalWpm = Math.round((value.length / 5) / finalMinutes);
+  // 🎯 ACCURACY
+  let correct = 0;
+  for (let i = 0; i < value.length; i++) {
+    if (value[i] === currentText[i]) correct++;
+  }
 
-      let finalCorrect = 0;
-      for (let i = 0; i < value.length; i++) {
-        if (value[i] === currentText[i]) finalCorrect++;
-      }
+  let liveAccuracy =
+    value.length === 0
+      ? 0
+      : Math.round((correct / value.length) * 100);
 
-      let finalAccuracy = Math.round(
-        (finalCorrect / value.length) * 100
-      );
+  setAccuracy(liveAccuracy);
 
-      // 🔥 FINAL VALUES SET
-      setWpm(finalWpm);
-      setAccuracy(finalAccuracy);
-      setTime(Math.floor(finalTime));
-
-      // 🔥 SIGNAL PARENT
-      setIsCompleted(true);
-    }
-  };
-
+  // ✅ PASSAGE COMPLETE ONLY
+  if (mode === "passage" && value.length === currentText.length) {
+    setIsCompleted(true);
+  }
+};
   return (
     <div className="relative w-full h-56 p-4 rounded-md border-t border-white/10 overflow-hidden">
 

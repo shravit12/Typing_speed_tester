@@ -1,14 +1,17 @@
-import { useState } from "react";
-
 export default function Stats({
   difficulty,
   setDifficulty,
   wpm,
   accuracy,
   time,
+  mode,
+  setMode,
+    started 
 }) {
-  const [mode, setMode] = useState("timed");
-
+  const disabledStyle = started
+  ? "opacity-40 cursor-not-allowed pointer-events-none"
+  : "";
+  
   return (
     <div className="flex items-center justify-between w-full px-6 py-3">
 
@@ -27,7 +30,8 @@ export default function Stats({
       {/* Right */}
       <div className="flex items-center gap-6 text-gray-400">
 
-        <p>
+        {/* Difficulty */}
+        <p  className={`${disabledStyle}`}>
           Difficulty:
           <span
             onClick={() => setDifficulty("easy")}
@@ -57,12 +61,16 @@ export default function Stats({
           </span>
         </p>
 
-        <p className="flex items-center gap-2">
+        {/* Mode */}
+        <p className={`flex items-center gap-2  ${disabledStyle}`}>
           Mode:
+
           <span
             onClick={() => setMode("timed")}
             className={`text-xs px-2 py-1 rounded-md border cursor-pointer ${
-              mode === "timed" ? "bg-white text-black" : "border-gray-500"
+              mode === "timed"
+                ? "bg-white text-black"
+                : "border-gray-500"
             }`}
           >
             Timed
@@ -71,7 +79,9 @@ export default function Stats({
           <span
             onClick={() => setMode("passage")}
             className={`text-xs px-2 py-1 rounded-md border cursor-pointer ${
-              mode === "passage" ? "bg-white text-black" : "border-gray-500"
+              mode === "passage"
+                ? "bg-white text-black"
+                : "border-gray-500"
             }`}
           >
             Passage
